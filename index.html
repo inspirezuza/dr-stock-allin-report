@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>รายงานหุ้น DR — ฉบับสมบูรณ์ (ตรวจ 5 รอบ · 5 ยืนยัน + 1 ตกเกณฑ์)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;700&family=Sarabun:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  :root{
+    --bg:#f6f5f1;--surface:#ffffff;--surface2:#f1efe8;--ink:#23231f;--muted:#5f5e5a;
+    --line:rgba(0,0,0,.10);--line2:rgba(0,0,0,.18);
+    --teal:#0f6e56;--teal-bg:#e1f5ee;--amber:#854f0b;--amber-bg:#faeeda;
+    --red:#a32d2d;--red-bg:#fcebeb;--green:#3b6d11;--green-bg:#eaf3de;
+    --blue:#185fa5;--blue-bg:#e6f1fb;--gray:#5f5e5a;--gray-bg:#f1efe8;
+  }
+  @media (prefers-color-scheme: dark){:root{
+    --bg:#1a1a18;--surface:#242421;--surface2:#2c2c29;--ink:#ece9e1;--muted:#a6a49b;
+    --line:rgba(255,255,255,.12);--line2:rgba(255,255,255,.22);
+    --teal:#5dcaa5;--teal-bg:#0c3b30;--amber:#ef9f27;--amber-bg:#3d2806;
+    --red:#f09595;--red-bg:#3a1414;--green:#97c459;--green-bg:#1e3008;
+    --blue:#85b7eb;--blue-bg:#0a2c4d;--gray:#b4b2a9;--gray-bg:#2c2c29;}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:'Noto Sans Thai','Sarabun',system-ui,sans-serif;line-height:1.8;font-size:16px;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:980px;margin:0 auto;padding:0 20px 80px}
+  header.hero{padding:44px 0 26px;border-bottom:1px solid var(--line)}
+  .kicker{font-size:13px;letter-spacing:.08em;color:var(--teal);font-weight:700;text-transform:uppercase;margin:0 0 10px}
+  h1{font-size:28px;font-weight:700;margin:0 0 12px;line-height:1.35}
+  .sub{color:var(--muted);font-size:15px;margin:0}
+  .meta-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+  .chip{font-size:12.5px;background:var(--surface2);color:var(--muted);border:1px solid var(--line);padding:5px 12px;border-radius:999px}
+  h2{font-size:22px;font-weight:700;margin:48px 0 6px;padding-top:8px}
+  h2 .num{color:var(--teal);font-weight:700;margin-right:8px}
+  h3{font-size:17px;font-weight:700;margin:24px 0 8px}
+  p{margin:10px 0}
+  .lead{font-size:17px}
+  .callout{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--amber);border-radius:0 10px 10px 0;padding:16px 20px;margin:22px 0}
+  .callout.teal{border-left-color:var(--teal)}.callout.red{border-left-color:var(--red)}.callout.blue{border-left-color:var(--blue)}
+  .callout h3{margin:0 0 6px;font-size:16px}
+  .callout.amber h3{color:var(--amber)}.callout.teal h3{color:var(--teal)}.callout.red h3{color:var(--red)}.callout.blue h3{color:var(--blue)}
+  table{width:100%;border-collapse:collapse;margin:18px 0;font-size:14px;background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+  th{background:var(--surface2);font-weight:700;font-size:12.5px;color:var(--muted)}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+  tr:last-child td{border-bottom:none}
+  .ok{color:var(--teal);font-weight:700}.bad{color:var(--red);font-weight:700}
+  .tag{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap}
+  .tag.up{background:var(--teal-bg);color:var(--teal)}.tag.keep{background:var(--blue-bg);color:var(--blue)}
+  .tag.down{background:var(--amber-bg);color:var(--amber)}.tag.cut{background:var(--red-bg);color:var(--red)}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin:20px 0}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px}
+  .card.rank1{border:2px solid var(--teal)}.card.flagged{border:1px dashed var(--red);opacity:.95}
+  .rank-badge{display:inline-block;font-size:11.5px;font-weight:700;color:var(--teal);background:var(--teal-bg);padding:3px 9px;border-radius:999px;margin-bottom:8px}
+  .rank-badge.f{color:var(--red);background:var(--red-bg)}
+  .card .tkr{font-size:20px;font-weight:700;margin:2px 0}.card .nm{font-size:12.5px;color:var(--muted);margin:0 0 10px}
+  .stat{display:flex;justify-content:space-between;font-size:13px;padding:4px 0;border-top:1px dashed var(--line)}
+  .stat span:first-child{color:var(--muted)}.stat b{font-weight:700;font-variant-numeric:tabular-nums}
+  .ev{font-size:24px;font-weight:700;color:var(--teal);font-variant-numeric:tabular-nums}
+  .chartbox{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px 18px 14px;margin:22px 0}
+  .chartbox .cap{font-size:13px;color:var(--muted);margin:0 0 12px}
+  .legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12.5px;color:var(--muted);margin:0 0 10px}
+  .legend span{display:flex;align-items:center;gap:5px}
+  .dot{width:11px;height:11px;border-radius:50%;display:inline-block}.sq{width:11px;height:11px;display:inline-block;transform:rotate(45deg)}
+  .canh{position:relative;width:100%}
+  .flow{display:grid;grid-template-columns:1fr;gap:0;margin:18px 0}
+  .flow .step{display:flex;gap:14px;padding:14px 16px;background:var(--surface);border:1px solid var(--line);border-radius:12px;margin-bottom:10px}
+  .flow .n{flex:none;width:30px;height:30px;border-radius:50%;background:var(--teal);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px}
+  @media(prefers-color-scheme:dark){.flow .n{color:#04342c}}
+  .flow .b{font-size:14.5px}.flow .b b{font-weight:700}
+  .name-deep{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:8px 24px 20px;margin:18px 0}
+  .name-deep.flagged{border:1px dashed var(--red)}
+  .name-deep .head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding:16px 0 12px;margin-bottom:4px}
+  .name-deep .head .t{font-size:21px;font-weight:700}.name-deep .head .n{color:var(--muted);font-size:13.5px}
+  .name-deep .head .price{margin-left:auto;font-size:13.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .name-deep h3{font-size:15px;margin:14px 0 4px}.name-deep p{font-size:14.5px;margin:6px 0}
+  .kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:12px 0}
+  .kv div{background:var(--surface2);border-radius:8px;padding:8px 10px;font-size:12.5px}
+  .kv b{display:block;font-size:15px;margin-top:2px}
+  .steps{list-style:none;padding:0;margin:12px 0}
+  .steps li{position:relative;padding:0 0 14px 26px;border-left:2px solid var(--line);margin-left:6px;font-size:14.5px}
+  .steps li:last-child{border-left:2px solid transparent}
+  .steps li::before{content:'';position:absolute;left:-7px;top:6px;width:12px;height:12px;border-radius:50%;background:var(--teal)}
+  .foot{margin-top:50px;padding-top:20px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+  .foot a{color:var(--blue);text-decoration:none}.foot a:hover{text-decoration:underline}
+  .src-list{font-size:12.5px;line-height:1.7}
+  .disclaimer{background:var(--red-bg);color:var(--red);border-radius:10px;padding:14px 18px;font-size:13px;margin:24px 0 0}
+  .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+  @media(max-width:640px){h1{font-size:22px}h2{font-size:18px}.name-deep{padding:8px 16px 16px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <p class="kicker">รายงานวิเคราะห์เชิงลึก · ฉบับสมบูรณ์ · ตรวจสอบ 5 รอบ</p>
+  <h1>หุ้นเดี่ยว all-in — ยืนยัน 5 ตัวที่ผ่านเกณฑ์ + 1 ตัว (ASTS) ตกเกณฑ์ "ความอยู่รอด" · เรียงตามผลตอบแทนสูงสุด</h1>
+  <p class="sub">โจทย์: all-in ตัวเดียว · ไม่กระจายความเสี่ยง · ไม่มีอคติ · รับความเสี่ยงสูงมาก · เน้นผลตอบแทนสูงสุดที่ "มีเหตุผล" · มองยาว</p>
+  <div class="meta-row">
+    <span class="chip">ราคา ~12–13 มิ.ย. 2026</span>
+    <span class="chip">5 รอบ: คัดกรอง → red-team → ยืนยันสด → เทียบ AI อื่น → แก้ตามกราฟ</span>
+    <span class="chip">5 ยืนยัน · ASTS ตกเกณฑ์</span>
+  </div>
+</header>
+
+<div class="callout teal">
+  <h3>คำตอบตรง ๆ: ยืนยัน 5 จาก 6 — ASTS ถูกปรับสถานะ</h3>
+  <p style="margin:6px 0 0">ใช้ "กฎประตูความอยู่รอด" ของผมเองอย่างสม่ำเสมอ: ตัวที่กรณีหมีต่ำกว่า ~0.25× = เสี่ยงล้มละลาย ไม่ควรเป็น all-in</p>
+  <ul class="steps" style="margin-top:10px">
+    <li><b>ยืนยันเป็น all-in ได้ (ผ่านประตู):</b> CRSP, COIN, MP, SoftBank, NBIS</li>
+    <li><b>ASTS (กรณีหมี ~0.15×) ตกประตู</b> — อยู่ในเขตอันตรายบนกราฟพอดี จึงปรับเป็น "เดิมพันลอตเตอรี convexity สูง" ไม่ใช่ all-in</li>
+    <li><b>แก้ลำดับตามที่คุณท้วง:</b> เรียงตาม "ผลตอบแทน" (โจทย์ของคุณ) ไม่ใช่ "ความปลอดภัย" → CRSP/COIN/MP ขึ้นนำ, SoftBank ลง</li>
+  </ul>
+</div>
+
+<h2><span class="num">▍</span>ตรรกะการจัดอันดับ (ทำไมเรียงแบบนี้)</h2>
+<div class="flow">
+  <div class="step"><div class="n">1</div><div class="b"><b>ประตูที่ 1 — ความอยู่รอด:</b> all-in = ห้าม wipeout ดังนั้นกรณีหมีต้อง ≥ ~0.25× ไม่งั้นตัดทิ้ง → <b>ASTS (0.15×) และ CRWV (0.10×) ตก</b></div></div>
+  <div class="step"><div class="n">2</div><div class="b"><b>ประตูที่ 2 — เรียงตามผลตอบแทน (EV):</b> ในกลุ่มที่รอด ให้ "ผลตอบแทนสูงสุด" นำ ตามโจทย์ของคุณ → CRSP/COIN (2.6×) &gt; MP (2.4×) &gt; SoftBank (1.7×) &gt; NBIS (1.3×)</div></div>
+  <div class="step"><div class="n">3</div><div class="b"><b>ตัวตัดสินเสมอ — ความแน่นอนของพื้น + ความมั่นใจ:</b> เมื่อ EV เท่ากัน ให้ "พื้นที่แข็งกว่า" นำ → CRSP (พื้นเงินสด) เฉือน COIN (พื้นคริปโต beta อ่อนกว่า)</div></div>
+</div>
+<p class="callout amber" style="border-left-color:var(--amber)"><b>บทเรียนจากกราฟ (ที่คุณท้วงถูก):</b> เดิมผมเอา "ความปลอดภัย" มาเป็นตัวเรียงหลัก ทำให้ SoftBank ขึ้น #1 ทั้งที่ถูก COIN/CRSP/MP เหนือกว่าทั้งสองแกน — นั่นกลับหัวกลับหางโจทย์ "ผลตอบแทนสูงสุด" ของคุณ ฉบับนี้แก้แล้ว: ความปลอดภัยเป็น "ประตู" ไม่ใช่ "ตัวเรียง"</p>
+
+<h2><span class="num">▍</span>อันดับใหม่ (เรียงตามผลตอบแทน)</h2>
+<table>
+  <thead><tr><th>#</th><th>Ticker</th><th>ชื่อ</th><th class="num">ราคา</th><th class="num">EV*</th><th class="num">พื้นขาลง</th><th>ความแน่นพื้น</th><th>มั่นใจ</th></tr></thead>
+  <tbody>
+    <tr><td><b>1</b></td><td><b>CRSP</b></td><td>CRISPR Tx</td><td class="num">$50.66</td><td class="num"><b class="ok">~2.6×</b></td><td class="num">0.45×</td><td>แข็ง (เงินสด)</td><td>ต่ำ–กลาง</td></tr>
+    <tr><td><b>2</b></td><td><b>COIN</b></td><td>Coinbase</td><td class="num">$160</td><td class="num"><b class="ok">~2.6×</b></td><td class="num">0.40×</td><td>อ่อน (คริปโต beta)</td><td>ปานกลาง</td></tr>
+    <tr><td><b>3</b></td><td><b>MP</b></td><td>MP Materials</td><td class="num">$57.55</td><td class="num"><b class="ok">~2.4×</b></td><td class="num">0.35×</td><td>แข็ง (สัญญา DoD)</td><td>ปานกลาง</td></tr>
+    <tr><td><b>4</b></td><td><b>9984</b></td><td>SoftBank</td><td class="num">¥6,472</td><td class="num">~1.7×</td><td class="num">0.35×</td><td>แข็ง (NAV สภาพคล่อง)</td><td>ปานกลาง</td></tr>
+    <tr><td><b>5</b></td><td><b>NBIS</b></td><td>Nebius</td><td class="num">$235.85</td><td class="num">~1.3×</td><td class="num">0.30×</td><td>กลาง (capex สูง)</td><td>ปานกลาง</td></tr>
+    <tr style="opacity:.7"><td>—</td><td><b>ASTS</b></td><td>AST SpaceMobile</td><td class="num">$82.41</td><td class="num">~1.55×</td><td class="num bad">0.15×</td><td class="bad">ตกประตู</td><td>—</td></tr>
+  </tbody>
+</table>
+<p class="sub">* EV เป็นค่าประมาณจากการประเมินสด (รอบ 4 สำหรับ 4 ตัวบน, รอบ 3 สำหรับ NBIS/ASTS) <b>สามอันดับบนถือว่าเสมอกันเชิงสถิติ</b> "พื้นขาลง" = ตัวคูณกรณีหมี (สูง = รอดกว่า)</p>
+
+<div class="cards">
+  <div class="card rank1"><span class="rank-badge">#1 · asymmetry ดีสุด</span><div class="tkr">CRSP</div><p class="nm">CRISPR · ไบโอเทค</p><div class="ev">~2.6×</div><div class="stat"><span>พื้นขาลง</span><b>~ -55%</b></div><div class="stat"><span>กระทิง (ประมาณ)</span><b>~5×</b></div></div>
+  <div class="card"><span class="rank-badge">#2 · EV สูง</span><div class="tkr">COIN</div><p class="nm">Coinbase · คริปโต</p><div class="ev">~2.6×</div><div class="stat"><span>พื้นขาลง</span><b>~ -60%</b></div><div class="stat"><span>กระทิง</span><b>~4.5×</b></div></div>
+  <div class="card"><span class="rank-badge">#3 · มั่นใจสุด</span><div class="tkr">MP</div><p class="nm">แร่หายาก · รัฐหนุน</p><div class="ev">~2.4×</div><div class="stat"><span>พื้นขาลง</span><b>~ -65%</b></div><div class="stat"><span>กระทิง</span><b>~4×</b></div></div>
+  <div class="card"><span class="rank-badge">#4 · พื้นนิ่งสุด</span><div class="tkr">9984</div><p class="nm">SoftBank · holdco</p><div class="ev">~1.7×</div><div class="stat"><span>พื้นขาลง</span><b>~ -55%</b></div><div class="stat"><span>กระทิง</span><b>~2.7×</b></div></div>
+  <div class="card"><span class="rank-badge">#5 · sound สุด</span><div class="tkr">NBIS</div><p class="nm">Nebius · AI cloud</p><div class="ev">~1.3×</div><div class="stat"><span>พื้นขาลง</span><b>~ -75%</b></div><div class="stat"><span>กระทิง</span><b>~2.6×</b></div></div>
+  <div class="card flagged"><span class="rank-badge f">ตกเกณฑ์ · ลอตเตอรี</span><div class="tkr">ASTS</div><p class="nm">ดาวเทียม · ไม่ใช่ all-in</p><div class="ev" style="color:var(--red)">~1.55×</div><div class="stat"><span>พื้นขาลง</span><b class="bad">~ -85%</b></div><div class="stat"><span>กระทิง</span><b>4.5×</b></div></div>
+</div>
+
+<h2><span class="num">▍</span>แผนที่ "ความอยู่รอด vs ผลตอบแทน"</h2>
+<p>มุมขวาบน = ดีที่สุด เส้นแดงประ = เขตอันตราย (กรณีหมี &lt; 0.25× = เสี่ยงล้มละลาย) <b>CRSP/COIN/MP เกาะกลุ่มขวาบน</b>; CRWV (ตัดออก) และ ASTS ตกในเขตอันตราย</p>
+<div class="chartbox">
+  <div class="legend">
+    <span><span class="dot" style="background:#1d9e75"></span>ผ่านเกณฑ์</span>
+    <span><span class="sq" style="background:#888780"></span>ตกรอบก่อนหน้า</span>
+    <span><span class="dot" style="background:#e24b4a"></span>ตก/ตัด (เสี่ยงล้มละลาย)</span>
+  </div>
+  <div class="canh" style="height:420px"><canvas id="scatter" role="img" aria-label="แผนภาพความอยู่รอดเทียบ EV: CRSP COIN MP มุมขวาบน CRWV ASTS เขตอันตราย">CRSP, COIN, MP อยู่มุมขวาบน; CRWV และ ASTS ตกในเขตเสี่ยงล้มละลาย</canvas></div>
+</div>
+
+<h2><span class="num">▍</span>โครงสร้างความเสี่ยง–ผลตอบแทน (กรณีหมี / คาดหวัง / กระทิง)</h2>
+<p>ภาพนี้แสดง "ความ asymmetric" โดยตรง: แท่งหมีเตี้ย (ขาลงจำกัด) เทียบแท่งกระทิงสูง (ขาขึ้นใหญ่) เส้นประ = เท่าทุน (1.0×)</p>
+<div class="chartbox">
+  <p class="cap">ค่าเป็นตัวคูณของราคาวันนี้ · กระทิง/หมีเป็นค่าประมาณเชิงฉากทัศน์ · EV = ค่าถ่วงน้ำหนักความน่าจะเป็น</p>
+  <div class="legend">
+    <span><span class="dot" style="background:#e24b4a"></span>กรณีหมี</span>
+    <span><span class="dot" style="background:#888780"></span>EV (คาดหวัง)</span>
+    <span><span class="dot" style="background:#1d9e75"></span>กรณีกระทิง</span>
+  </div>
+  <div class="canh" style="height:340px"><canvas id="scenbar" role="img" aria-label="กราฟแท่งฉากทัศน์หมี EV กระทิงของ 6 หุ้น">ฉากทัศน์หมี/คาดหวัง/กระทิงของหุ้นทั้ง 6</canvas></div>
+</div>
+
+<h2><span class="num">▍</span>เปรียบเทียบ 3 อันดับบน (เรดาร์ 5 มิติ)</h2>
+<p>เหตุผลที่ 3 อันดับบน "เสมอกัน" แต่ต่างคนละแบบ: CRSP เพดานสูง+พื้นแข็งแต่ความมั่นใจต่ำ (ไบนารี), COIN EV สูงแต่พื้นอ่อน (คริปโต beta), MP สมดุลสุด+พื้นแข็งสุด</p>
+<div class="chartbox">
+  <div class="legend">
+    <span><span class="dot" style="background:#1d9e75"></span>CRSP</span>
+    <span><span class="dot" style="background:#378add"></span>COIN</span>
+    <span><span class="dot" style="background:#ba7517"></span>MP</span>
+  </div>
+  <div class="canh" style="height:380px"><canvas id="radar" role="img" aria-label="เรดาร์เปรียบเทียบ CRSP COIN MP ใน 5 มิติ">เรดาร์: CRSP เพดานสูง, COIN EV สูงพื้นอ่อน, MP สมดุลพื้นแข็ง</canvas></div>
+</div>
+
+<h2><span class="num">▍</span>ความแน่นอนของ "พื้นขาลง" (สิ่งที่กราฟแบนไม่บอก)</h2>
+<p>กรณีหมีเป็น "จุดเดียว" ไม่บอกว่าพื้นนั้น <b>เชื่อถือได้แค่ไหน</b> — พื้นที่มาจากเงินสด/สัญญา แข็งกว่าพื้นที่มาจาก "ราคาคงไม่ตกไปกว่านี้"</p>
+<table>
+  <thead><tr><th>หุ้น</th><th>ชนิดของพื้น</th><th>ความแข็ง</th></tr></thead>
+  <tbody>
+    <tr><td><b>CRSP</b></td><td>เงินสด ~ครึ่งของมูลค่าตลาด (EV ~$2.4B จาก cap ~$5B)</td><td class="ok">แข็งมาก</td></tr>
+    <tr><td><b>MP</b></td><td>DoD price floor $110/kg (Contract-for-Difference) + offtake 100% + เงินสด $1.7B</td><td class="ok">แข็งมาก</td></tr>
+    <tr><td><b>SoftBank</b></td><td>Arm/SoftBank Corp สภาพคล่องสูง + LTV ~17% + guardrails 25/35%</td><td class="ok">แข็ง</td></tr>
+    <tr><td><b>NBIS</b></td><td>เงินสดสุทธิ ~$9.3B แต่ต้องเผา capex ต่อเนื่อง → ต้องระดมทุน</td><td>กลาง</td></tr>
+    <tr><td><b>COIN</b></td><td>งบดุลแข็งแต่ราคาเป็นคริปโต beta — อาจทะลุพื้นในตลาดหมีลึก</td><td class="bad">อ่อน</td></tr>
+    <tr><td><b>ASTS</b></td><td>ไม่มีพื้นจริง — เผาเงินสร้าง constellation, เสี่ยง wipeout</td><td class="bad">ตกประตู</td></tr>
+  </tbody>
+</table>
+
+<h2><span class="num">▍</span>เหตุผลรายตัว</h2>
+
+<div class="name-deep">
+  <div class="head"><span class="t">1 · CRSP</span><span class="n">CRISPR Therapeutics · ไบโอเทค</span><span class="price">~$50.66 · cap ~$5B</span></div>
+  <div class="kv"><div>EV<b>~2.6×</b></div><div>พื้นขาลง<b>~0.45×</b></div><div>เงินสด<b>~$2.44B</b></div><div>ความมั่นใจ<b>ต่ำ–กลาง</b></div></div>
+  <h3>ธีสิส / ความ asymmetric</h3><p>เงินสด ~ครึ่งของมูลค่าตลาด → ขาลงถูกบัฟเฟอร์เชิงโครงสร้าง (ลงได้จำกัด) ขณะที่ <b>CTX310 (ANGPTL3) คือ in-vivo gene editor ที่ก้าวหน้าสุดในคลาส</b> Phase 1: ANGPTL3 −73% (สูงสุด −89%) ครั้งเดียวจบ ทนได้ดี + ท่อ CTX320 (Lp(a)) / CTX340 — "หัวก้อย" ที่ก้อยจำกัด หัวเป็น multi-bagger</p>
+  <h3>ผมเคยตัดผิด (กลับคำตัดสิน)</h3><p>ที่เคยบอก "Lilly/Verve นำหน้า in-vivo" คลาดเคลื่อน — VERVE-102 จับเป้า PCSK9 คนละเป้า; ในเป้า ANGPTL3 นี้ CRSP นำในคลาส</p>
+  <h3>อะไรจะทำให้ผมเปลี่ยนใจ</h3><p>ผลคลินิก CTX310 Phase 1b แย่/มีปัญหา liver-tox, หรือ Casgevy ramp พังต่อเนื่อง → เหลือแค่ค่าเงินสด</p>
+</div>
+
+<div class="name-deep">
+  <div class="head"><span class="t">2 · COIN</span><span class="n">Coinbase · แฟรนไชส์คริปโต</span><span class="price">~$160 · -64% จากจุดสูง</span></div>
+  <div class="kv"><div>EV<b>~2.6×</b></div><div>พื้นขาลง<b>~0.40×</b></div><div>สถานะ<b>เลื่อนเข้า</b></div><div>ความมั่นใจ<b>ปานกลาง</b></div></div>
+  <h3>ธีสิส</h3><p>แฟรนไชส์คริปโตที่กำกับดูแล ราคาถูก ~64% ต่ำกว่าจุดสูง งบดุลแข็งแกร่ง: custodian ของ &gt;80% ของ ETF สินทรัพย์ดิจิทัล, Deribit ทำให้เป็น #1 อนุพันธ์, USDC แตะ ATH, ใบอนุญาตธนาคาร OCC, ลดพนักงาน 14%</p>
+  <h3>เงื่อนไขสำคัญ</h3><p>upside ต้องการ "วัฏจักรคริปโตฟื้น" — Q1'26 ขาดทุนสุทธิ $394M, รายได้ -31% YoY ในตลาดหมี (BTC ~$61K); พื้นขาลงอ่อนกว่าตัวอื่นเพราะเป็น beta คริปโต</p>
+  <h3>อะไรจะทำให้ผมเปลี่ยนใจ</h3><p>คริปโตเข้าหมีลึกยืดเยื้อ + Fed ลดดอกเบี้ยบีบรายได้ stablecoin พร้อมกัน</p>
+</div>
+
+<div class="name-deep">
+  <div class="head"><span class="t">3 · MP</span><span class="n">MP Materials · แร่หายาก mine-to-magnet</span><span class="price">~$57.55</span></div>
+  <div class="kv"><div>EV<b>~2.4×</b></div><div>พื้นขาลง<b>~0.35×</b></div><div>พื้นราคา<b>DoD $110/kg</b></div><div>ความมั่นใจ<b>ปานกลาง</b></div></div>
+  <h3>ธีสิส — สมดุลสุดในกลุ่มบน</h3><p>เกือบผูกขาดห่วงโซ่แร่หายากฝั่งตะวันตกที่รัฐหนุน: <b>DoD การันตีพื้นราคา NdPr $110/kg</b> (Contract-for-Difference) + offtake 100% โรง 10X + เงินสด $1.7B = พื้นที่ "แข็งที่สุด" พร้อม EV สูง</p>
+  <h3>fact-check ช่วยให้ดีขึ้น</h3><p>"43x ยอดขาย / กำไรอีกหลายปี" เก่าแล้ว — ที่ $57.55 คือ ~22–30x และ <b>ใกล้ breakeven แล้ว</b> (Q1'26 EPS +$0.03, adj-EBITDA $36.6M)</p>
+  <h3>อะไรจะทำให้ผมเปลี่ยนใจ</h3><p>US–China detente ถาวร ทำพรีเมียมภูมิรัฐศาสตร์หด (จีนผ่อนคุมส่งออกปี 2026 หุ้นร่วงตามข่าว)</p>
+</div>
+
+<div class="name-deep">
+  <div class="head"><span class="t">4 · SoftBank (9984)</span><span class="n">holdco AI · พื้นนิ่งสุด</span><span class="price">~¥6,472</span></div>
+  <div class="kv"><div>EV<b>~1.7×</b></div><div>พื้นขาลง<b>~0.35×</b></div><div>ตัวเร่ง<b>OpenAI IPO</b></div><div>ความมั่นใจ<b>ปานกลาง</b></div></div>
+  <h3>ธีสิส</h3><p>พอร์ต AI เลเวอเรจหนุนด้วยสินทรัพย์สภาพคล่อง (Arm + OpenAI + Stargate + SoftBank Corp + เงินสด) ส่วนลด NAV ~35–40% ตัวเร่ง OpenAI IPO (ยื่นลับ 8 มิ.ย. 2026)</p>
+  <h3>ทำไมลงมา #4</h3><p>พื้นแข็งจริงและ wipeout แทบเป็นไปไม่ได้ แต่ EV ต่ำสุดในกลุ่มที่รอด (~1.7) — โจทย์คุณคือ "ผลตอบแทนสูงสุด" ไม่ใช่ "ปลอดภัยสุด"; การ re-rate NAV เล่นไปมากแล้ว (-29% จาก ATH); สะพานเงินกู้ $40B ครบ มี.ค. 2027</p>
+</div>
+
+<div class="name-deep">
+  <div class="head"><span class="t">5 · NBIS</span><span class="n">Nebius · AI neocloud</span><span class="price">~$235.85 · +160% YTD</span></div>
+  <div class="kv"><div>EV<b>~1.3×</b></div><div>พื้นขาลง<b>~0.30×</b></div><div>backlog<b>~$46B</b></div><div>ความมั่นใจ<b>ปานกลาง</b></div></div>
+  <h3>ธีสิส</h3><p>"CRWV เวอร์ชันสะอาด": เงินสดสุทธิ ~$9.3B, adj-EBITDA เป็นบวก (~40–45%), capex จาก equity/เงินสด ไม่ใช่หนี้แพง; backlog ~$46B (Microsoft + Meta สูงสุด $27B) + Nvidia $2B</p>
+  <h3>ทำไมอยู่ท้ายกลุ่มที่รอด</h3><p>sound สุดแต่ EV ต่ำสุด — วิ่ง +160% YTD ไปถึงเป้านักวิเคราะห์แล้ว (~43x ยอดขาย) asymmetry ถูกบีบ</p>
+</div>
+
+<div class="name-deep flagged">
+  <div class="head"><span class="t">✕ ASTS</span><span class="n">AST SpaceMobile · ตกเกณฑ์ all-in</span><span class="price">~$82.41</span></div>
+  <div class="kv"><div>EV<b>~1.55×</b></div><div>พื้นขาลง<b style="color:var(--red)">~0.15×</b></div><div>กระทิง<b>4.5×</b></div><div>สถานะ<b style="color:var(--red)">ลอตเตอรี</b></div></div>
+  <h3>ทำไมตกเกณฑ์ (แม้ convexity สูงสุด)</h3><p>กระทิง 4.5x และ moat สเปกตรัม 45+ MNO น่าสนใจจริง แต่ <b>พื้นขาลง ~0.10–0.20× = ใกล้ wipeout สุดในชุด</b> ตกในเขตอันตรายบนกราฟพอดี — กฎ all-in บอกว่า "โอกาส wipeout ที่สมเหตุสมผล = ตัดสิทธิ์ไม่ว่า upside สูงแค่ไหน" จึงเหมาะเป็น "ลอตเตอรีก้อนเล็ก" ไม่ใช่ all-in</p>
+</div>
+
+<h2><span class="num">▍</span>เส้นทางการตัดสินใจ 5 รอบ (ทำไมคำตอบเปลี่ยน)</h2>
+<table>
+  <thead><tr><th>รอบ</th><th>ทำอะไร</th><th>ผลลัพธ์สำคัญ</th></tr></thead>
+  <tbody>
+    <tr><td><b>1</b></td><td>คัดกรองทั้งจักรวาล</td><td>XPEV, CNBIO(ETF), Horizon, RKLB</td></tr>
+    <tr><td><b>2</b></td><td>red-team ทุบทุกตัว</td><td><b>RKLB ตาย</b> (SpaceX IPO ~$2T); XPEV เป็นตัวตามกลุ่ม → <b>NBIS โผล่</b></td></tr>
+    <tr><td><b>3</b></td><td>ยืนยันสด + จัดอันดับ</td><td>SoftBank, ASTS, NBIS, MP; <b>CRWV ตัด</b> (ruin); CNBIO ออก (ETF/โจทย์เปลี่ยนเป็นเดี่ยว)</td></tr>
+    <tr><td><b>4</b></td><td>เทียบ AI อีก 2 ตัว</td><td><b>COIN + CRSP เลื่อนเข้า</b> (AI อื่นถูก); ASTS ลด; SoftBank ไม่ใช่ #1 ชัดเจน</td></tr>
+    <tr><td><b>5</b></td><td>แก้ตามกราฟ (คุณท้วง)</td><td>เรียงตามผลตอบแทน: <b>CRSP/COIN/MP นำ</b>, SoftBank ลง #4, <b>ASTS ตกประตู survivability</b></td></tr>
+  </tbody>
+</table>
+
+<h2><span class="num">▍</span>คะแนนตรวจ AI อื่น</h2>
+<table>
+  <thead><tr><th>หุ้น</th><th>เสนอโดย</th><th>คำตัดสิน</th></tr></thead>
+  <tbody>
+    <tr><td><b>COIN</b></td><td>ทั้งสอง</td><td class="ok">✅ ถูก — #2</td></tr>
+    <tr><td><b>CRSP</b></td><td>AI#1</td><td class="ok">✅ ถูก — #1 (ผมกลับคำตัดสินเดิม)</td></tr>
+    <tr><td><b>NBIS</b></td><td>ChatGPT</td><td class="ok">✅ เห็นตรงกัน — #5</td></tr>
+    <tr><td><b>ASTS</b></td><td>ChatGPT</td><td>⚠️ convexity จริง แต่ตกประตู survivability — ลอตเตอรีเท่านั้น</td></tr>
+    <tr><td><b>SOFI</b></td><td>AI#1</td><td class="bad">❌ upside จำกัด ~2x + เงา short report Muddy Waters (กล่าวหาบัญชี Enron) · "variance ต่ำสุด" ไม่จริง (-30% YTD)</td></tr>
+    <tr><td><b>RKLB</b></td><td>ChatGPT</td><td class="bad">❌ สัญญาใหม่จริงแต่เล็ก เทียบ ~65x ยอดขายบน Neutron ที่ยังไม่บิน หลัง SpaceX IPO</td></tr>
+    <tr><td><b>CRWV</b></td><td>ChatGPT</td><td class="bad">❌ ruin risk (หนี้ ~$25B, โอกาสผิดนัด 5 ปี ~40%) — NBIS ให้ธีสิสเดียวกันแบบสะอาด</td></tr>
+    <tr><td><b>XPEV</b></td><td>AI#1</td><td class="bad">❌ "กำไร Q4'25" จริงแต่ละเลยว่าพลิกขาดทุน -RMB1.78B ไตรมาสถัดมา</td></tr>
+    <tr><td><b>CCJ</b></td><td>AI#1</td><td class="bad">❌ asymmetry ต่ำเกิน (~2–3x) — quality anchor ไม่ใช่ moonshot</td></tr>
+  </tbody>
+</table>
+
+<div class="callout amber">
+  <h3>สรุปคำแนะนำ (โจทย์: ผลตอบแทนสูงสุด, ตัวเดียว)</h3>
+  <p style="margin:6px 0 0">• <b>asymmetry ดีสุด (พื้นแข็ง + เพดานสูง) → CRSP</b> — แต่เป็นไบนารีคลินิก (ความมั่นใจต่ำ–กลาง)<br>
+  • <b>EV สูง + ถ้าเชื่อคริปโตฟื้น → COIN</b><br>
+  • <b>มั่นใจสุด (EV สูง + พื้นแข็งสุด + พื้นฐานดีขึ้น) → MP</b><br>
+  • <b>นอนหลับสบายสุด (พื้นนิ่งสุด แต่ผลตอบแทนต่ำสุด) → SoftBank</b></p>
+  <p style="margin:8px 0 0">ยอดสามอันดับบนเสมอกันเชิงสถิติ — เลือกตาม "ความเสี่ยงแบบไหนที่คุณเข้าใจและรับได้": ไบนารีคลินิก (CRSP) vs วัฏจักรคริปโต (COIN) vs ภูมิรัฐศาสตร์ (MP)</p>
+</div>
+
+<div class="foot">
+  <p class="disclaimer"><b>คำเตือน:</b> รายงานนี้เป็นการวิเคราะห์เชิงข้อมูล <b>ไม่ใช่คำแนะนำการลงทุนส่วนบุคคล</b> การ all-in หุ้นตัวเดียวบนหุ้นความเสี่ยงสูงอาจสูญเสียเงินต้นทั้งหมด ทุกตัวมีกรณีหมี -55% ถึง -85% ลงเงินเฉพาะที่เสียทั้งหมดได้ ควรปรึกษาผู้เชี่ยวชาญก่อนตัดสินใจ</p>
+  <p style="margin-top:14px"><b>แหล่งข้อมูลที่ตรวจสอบด้วยตนเอง:</b></p>
+  <div class="src-list">
+    • Coinbase — <a href="https://www.cryptotimes.io/2026/05/05/coinbase-slashes-14-of-staff-in-major-pivot-to-ai-native-operating-model/">ลดพนักงาน 14%</a> · OCC bank charter (เม.ย. 2026)<br>
+    • SoftBank / OpenAI IPO — <a href="https://www.cnbc.com/2026/06/08/openai-confidentially-files-for-ipo-prepping-wall-street-for-ai-debut.html">CNBC</a><br>
+    • MP Materials / DoD floor $110/kg — <a href="https://mpmaterials.com/news/mp-materials-announces-transformational-public-private-partnership-with-the-department-of-defense-to-accelerate-u-s-rare-earth-magnet-independence/">MP Materials</a><br>
+    • XPeng Q4'25→Q1'26 — <a href="https://www.sec.gov/Archives/edgar/data/0001810997/000119312526117623/d270013dex991.htm">SEC 6-K</a> · Rocket Lab HASTE — <a href="https://rocketlabcorp.com/updates/rocket-lab-secures-190m-contract-for-20x-haste-launches-cements-hypersonics-leadership-with-department-of-war-partnership/">Rocket Lab</a> · Nebius — <a href="https://www.stocktitan.net/sec-filings/NBIS/6-k-nebius-group-n-v-current-report-foreign-issuer-a9d248e84219.html">SEC 6-K</a>
+  </div>
+  <p style="margin-top:12px">ตรวจสอบ 5 รอบ · เอเจนต์วิจัยหลายสิบตัว · ค้นเว็บสดหลายร้อยครั้ง · ข้ออ้างชี้ขาดตรวจซ้ำด้วยตนเอง · ราคา ~12–13 มิ.ย. 2026</p>
+</div>
+
+</div>
+
+<script>
+(function(){
+  var isDark=matchMedia('(prefers-color-scheme: dark)').matches;
+  var ink=isDark?'#ece9e1':'#23231f';
+  var grid=isDark?'rgba(255,255,255,0.10)':'rgba(0,0,0,0.08)';
+  var fam="'Noto Sans Thai',sans-serif";
+  Chart.defaults.font.family=fam; Chart.defaults.color=ink;
+
+  // 1. scatter survivability vs EV
+  var picks=[{x:0.45,y:2.6,t:'CRSP'},{x:0.40,y:2.6,t:'COIN'},{x:0.35,y:2.4,t:'MP'},{x:0.35,y:1.7,t:'SoftBank'},{x:0.30,y:1.30,t:'NBIS'}];
+  var dropped=[{x:0.35,y:1.45,t:'RKLB'},{x:0.45,y:1.9,t:'SOFI'},{x:0.50,y:1.32,t:'XPEV'}];
+  var dq=[{x:0.10,y:2.4,t:'CRWV'},{x:0.15,y:1.55,t:'ASTS'}];
+  var pt=function(a){return a.map(function(d){return{x:d.x,y:d.y,t:d.t};});};
+  var labeler={id:'lab',afterDatasetsDraw:function(c){
+    var ctx=c.ctx,xpx=c.scales.x.getPixelForValue(0.25);
+    ctx.save();ctx.strokeStyle='rgba(226,75,74,0.7)';ctx.setLineDash([5,4]);ctx.lineWidth=1.2;
+    ctx.beginPath();ctx.moveTo(xpx,c.chartArea.top);ctx.lineTo(xpx,c.chartArea.bottom);ctx.stroke();
+    ctx.setLineDash([]);ctx.fillStyle=isDark?'#f09595':'#a32d2d';ctx.font='11px '+fam;ctx.textAlign='left';
+    ctx.fillText('เขตเสี่ยงล้มละลาย',c.chartArea.left+4,c.chartArea.top+12);ctx.restore();
+    [0,1,2].forEach(function(di){var ds=c.data.datasets[di],m=c.getDatasetMeta(di);
+      ctx.save();ctx.fillStyle=ink;ctx.font=(di===0?'700 12px ':'400 11px ')+fam;ctx.textAlign='left';ctx.textBaseline='middle';
+      m.data.forEach(function(p,i){ctx.fillText(ds.data[i].t,p.x+9,p.y);});ctx.restore();});
+  }};
+  new Chart(document.getElementById('scatter'),{type:'scatter',
+    data:{datasets:[
+      {data:pt(picks),backgroundColor:'#1d9e75',borderColor:'#0f6e56',pointRadius:7,pointHoverRadius:9},
+      {data:pt(dropped),backgroundColor:'rgba(136,135,128,0.7)',borderColor:'#5f5e5a',pointStyle:'rectRot',pointRadius:7},
+      {data:pt(dq),backgroundColor:'#e24b4a',borderColor:'#a32d2d',pointRadius:8}
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,layout:{padding:{right:60,top:6}},
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:function(c){return c.raw.t+': EV '+c.raw.y.toFixed(2)+'x, พื้นขาลง '+c.raw.x.toFixed(2)+'x';}}}},
+      scales:{x:{min:0.05,max:0.55,title:{display:true,text:'พื้นขาลง / ความอยู่รอด (รอดมากกว่า →)'},ticks:{callback:function(v){return v.toFixed(2)+'x';}},grid:{color:grid}},
+        y:{min:1.1,max:2.8,title:{display:true,text:'มูลค่าคาดหวัง (× ราคาวันนี้)'},ticks:{callback:function(v){return v.toFixed(1)+'x';}},grid:{color:grid}}}},
+    plugins:[labeler]});
+
+  // 2. scenario grouped bar
+  var nm=['CRSP','COIN','MP','SoftBank','NBIS','ASTS'];
+  var bear=[0.45,0.40,0.35,0.35,0.30,0.15],ev=[2.6,2.6,2.4,1.7,1.3,1.55],bull=[5.0,4.5,4.0,2.7,2.6,4.5];
+  var line1={id:'be',afterDatasetsDraw:function(c){var y=c.scales.y.getPixelForValue(1.0);
+    c.ctx.save();c.ctx.strokeStyle=isDark?'rgba(255,255,255,0.35)':'rgba(0,0,0,0.3)';c.ctx.setLineDash([5,4]);
+    c.ctx.beginPath();c.ctx.moveTo(c.chartArea.left,y);c.ctx.lineTo(c.chartArea.right,y);c.ctx.stroke();c.ctx.restore();}};
+  new Chart(document.getElementById('scenbar'),{type:'bar',
+    data:{labels:nm,datasets:[
+      {label:'หมี',data:bear,backgroundColor:'rgba(226,75,74,0.8)',borderColor:'#a32d2d',borderWidth:1},
+      {label:'EV',data:ev,backgroundColor:'rgba(136,135,128,0.65)',borderColor:'#5f5e5a',borderWidth:1},
+      {label:'กระทิง',data:bull,backgroundColor:'rgba(29,158,117,0.8)',borderColor:'#0f6e56',borderWidth:1}
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:function(c){return c.dataset.label+': '+c.parsed.y.toFixed(2)+'x';}}}},
+      scales:{x:{grid:{display:false},ticks:{font:{size:13}}},
+        y:{min:0,max:5.4,title:{display:true,text:'ตัวคูณ (× ราคาวันนี้)'},ticks:{callback:function(v){return v.toFixed(0)+'x';}},grid:{color:grid}}}},
+    plugins:[line1]});
+
+  // 3. radar top 3
+  var dims=['ผลตอบแทน (EV)','พื้นขาลง','ความแน่นพื้น','ความมั่นใจ','เพดาน upside'];
+  new Chart(document.getElementById('radar'),{type:'radar',
+    data:{labels:dims,datasets:[
+      {label:'CRSP',data:[9,8,9,5,9],backgroundColor:'rgba(29,158,117,0.18)',borderColor:'#1d9e75',pointBackgroundColor:'#1d9e75',borderWidth:2},
+      {label:'COIN',data:[9,7,5,6,8],backgroundColor:'rgba(55,138,221,0.15)',borderColor:'#378add',pointBackgroundColor:'#378add',borderWidth:2},
+      {label:'MP',data:[8,7,9,7,7],backgroundColor:'rgba(186,117,23,0.15)',borderColor:'#ba7517',pointBackgroundColor:'#ba7517',borderWidth:2}
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false}},
+      scales:{r:{min:0,max:10,ticks:{stepSize:2,backdropColor:'transparent',color:ink,font:{size:10}},grid:{color:grid},angleLines:{color:grid},pointLabels:{color:ink,font:{size:12}}}}}});
+})();
+</script>
+</body>
+</html>
